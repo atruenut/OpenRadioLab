@@ -14,7 +14,7 @@ static int g_fail = 0;
 static bool ascii(const char* s) { for (; *s; ++s) if ((unsigned char)*s > 126 || ((unsigned char)*s < 32 && *s != '\n')) return false; return true; }
 int main() {
     size_t n; const Lesson* L = lessons(n);
-    CHECK(n >= 8, "expected at least 8 lessons, have %zu", n);
+    CHECK(n >= 15, "expected at least 8 lessons, have %zu", n);
     for (size_t i = 0; i < n; ++i) {
         CHECK(L[i].title && *L[i].title && L[i].body && std::strlen(L[i].body) > 200, "lesson %zu is empty/short", i);
         CHECK(ascii(L[i].title) && ascii(L[i].body), "lesson %zu has non-ASCII or control characters", i);

@@ -15,6 +15,7 @@
 #include <map>
 #include <set>
 #include <cstdio>
+#include <ctime>
 #include <memory>
 #include <string>
 #include <vector>
@@ -37,6 +38,8 @@
 #include "ui/AdsbWindow.h"
 #include "ui/FavouritesWindow.h"
 #include "ui/ListenNowWindow.h"
+#include "ui/LogbookWindow.h"
+#include "learn/Logbook.h"
 #include "dsp/AdsbDecoder.h"
 #include "ui/DiscoverWindow.h"
 #include "dsp/Survey.h"
@@ -48,7 +51,7 @@ using namespace orl;
 
 namespace {
 
-const char* kAppName = "OpenRadio Lab 0.19.0";
+const char* kAppName = "OpenRadio Lab 0.20.0";
 const char* kMainClass = "ORLMainWindow";
 const char* kReportClass = "ORLReportWindow";
 
@@ -59,7 +62,7 @@ enum {
     ID_RATE, ID_FFT, ID_WINDOW, ID_AUDIODEV,
     ID_AUTOGAIN, ID_GAIN, ID_SMOOTH, ID_RANGE,
     ID_VIEW, ID_INFO, ID_STATION, ID_STATUS,
-    ID_M_LIVE = 700, ID_M_JOURNAL, ID_M_NEWENTRY, ID_M_LAB, ID_M_EXIT, ID_M_ATLAS, ID_M_WAV, ID_M_ANTENNA, ID_M_MORSE, ID_M_FAVADD, ID_M_DISCOVER, ID_M_ADSB, ID_M_FAVLIST, ID_M_LISTENNOW,
+    ID_M_LIVE = 700, ID_M_JOURNAL, ID_M_NEWENTRY, ID_M_LAB, ID_M_EXIT, ID_M_ATLAS, ID_M_WAV, ID_M_ANTENNA, ID_M_MORSE, ID_M_FAVADD, ID_M_DISCOVER, ID_M_ADSB, ID_M_FAVLIST, ID_M_LISTENNOW, ID_M_LOGBOOK, ID_M_LOGNOW,
     ID_L_DEVICE = 300, ID_L_FREQ, ID_L_STEP, ID_L_LISTEN, ID_L_VOL, ID_L_BW, ID_L_BWV, ID_L_SQL, ID_L_SQLV,
     ID_L_RATE, ID_L_FFT, ID_L_WINDOW, ID_L_AUDIO, ID_L_GAIN, ID_L_GAINV, ID_L_SMOOTH, ID_L_RANGE,
 };
@@ -1166,6 +1169,56 @@ void openFavourites() {
     showFavourites(A.hwnd, A.hi, A.font, h);
 }
 
+Logbook g_book;
+bool g_bookLoaded = false;
+
+std::string logbookPath() {
+    std::string p = settingsPath();
+    const size_t k = p.find_last_of("\\/");
+    return (k == std::string::npos ? std::string() : p.substr(0, k + 1)) + "logbook.tsv";
+}
+void ensureBook() { if (!g_bookLoaded) { g_bookLoaded = true; g_book.load(logbookPath()); } }
+void saveBook() { g_book.save(logbookPath()); }
+
+void logNow() {
+    ensureBook();
+    if (!A.dev) { A.notice = "Start a receiver first, then log what you hear."; updateInfo(); return; }
+    LogEntry e;
+    e.t = (long long)std::time(nullptr);
+    e.hz = A.cfg.vfoHz; e.mode = A.cfg.mode; e.levelDb = A.dm.levelDb();
+    e.simulated = A.dev->isSimulated();
+    if (const Band* band = findBand(A.cfg.vfoHz)) e.what = band->name;
+    const std::string rds = rdsSection(true);
+    if (!rds.empty()) e.note = rds;
+    g_book.add(e); saveBook(); logbookRefresh();
+    A.notice = "Logged " + formatFrequency(e.hz) + " (" + std::string(kModeShort[A.cfg.mode]) + ") in the Logbook." + (e.simulated ? " It is simulated data, so it does not count towards milestones." : "");
+    updateInfo();
+}
+
+void openLogbook() {
+    ensureBook();
+    LogbookHost h;
+    h.book = []() -> Logbook& { return g_book; };
+    h.logNow = [] { logNow(); };
+    h.changed = [] { saveBook(); };
+    h.listen = [](double hz, int mode) {
+        if (!A.dev || A.dev->isPlayback()) { A.notice = "Choose the live receiver to tune back to a logged frequency."; updateInfo(); return; }
+        stopAdsb(true); tuneTo(hz); if (mode != A.cfg.mode) setModeIndex(mode, true); updateInfo();
+    };
+    h.exportCsv = [] {
+        if (g_book.size() == 0) { A.notice = "The logbook is empty."; updateInfo(); return; }
+        const std::string f = pickFile(true, "CSV for a spreadsheet (*.csv)\0*.csv\0", "csv", "Export the logbook as...", "logbook");
+        if (f.empty()) return;
+        const std::string csv = g_book.toCsv();
+        std::FILE* fp = std::fopen(f.c_str(), "wb");
+        const bool ok = fp && std::fwrite(csv.data(), 1, csv.size(), fp) == csv.size();
+        if (fp) std::fclose(fp);
+        A.notice = ok ? "Exported the logbook to " + f : "That file could not be written.";
+        updateInfo();
+    };
+    showLogbook(A.hwnd, A.hi, A.font, h);
+}
+
 void openListenNow() {
     ListenNowHost h;
     h.context = [] {
@@ -1947,6 +2000,8 @@ void onCommand(int id, int code) {
         case ID_M_DISCOVER: openDiscover(); break;
         case ID_M_ADSB: openAdsb(); break;
         case ID_M_LISTENNOW: openListenNow(); break;
+        case ID_M_LOGBOOK: openLogbook(); break;
+        case ID_M_LOGNOW: logNow(); break;
         case ID_M_FAVADD: addFavourite(); break;
         case ID_M_FAVLIST: openFavourites(); break;
         case ID_M_MORSE: showMorseWindow(A.hwnd, A.hi, A.font); break;
@@ -2133,6 +2188,7 @@ int WINAPI WinMain(HINSTANCE hi, HINSTANCE, LPSTR, int show) {
     registerAdsbClass(hi);
     registerFavouritesClass(hi);
     registerListenNowClass(hi);
+    registerLogbookClass(hi);
     loadSettings();
 
     WNDCLASSA wc{};
@@ -2168,6 +2224,8 @@ int WINAPI WinMain(HINSTANCE hi, HINSTANCE, LPSTR, int show) {
     AppendMenuA(tools, MF_STRING, ID_M_NEWENTRY, "Add what I'm listening to into the journal");
     AppendMenuA(tools, MF_STRING, ID_M_LAB, "Signal Lab: watch a signal over time...");
     AppendMenuA(tools, MF_STRING, ID_M_ATLAS, "Frequency Atlas: what is where...");
+    AppendMenuA(tools, MF_STRING, ID_M_LOGNOW, "Log what I am hearing now");
+    AppendMenuA(tools, MF_STRING, ID_M_LOGBOOK, "Logbook...");
     AppendMenuA(tools, MF_STRING, ID_M_LISTENNOW, "What can I hear right now?...");
     AppendMenuA(tools, MF_STRING, ID_M_ADSB, "Aircraft tracker (ADS-B, 1090 MHz)...");
     AppendMenuA(tools, MF_STRING, ID_M_MORSE, "Morse Decoder (CW text)...");

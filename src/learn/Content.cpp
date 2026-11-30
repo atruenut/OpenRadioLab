@@ -97,7 +97,7 @@ static const Lesson kLessons[] = {
 "The catch: with no carrier, the receiver has to put one back. If the frequency is a little off, voices sound too high or too low, like Donald Duck. That is normal. Use the fine Step sizes (100 Hz, 500 Hz) and the up and down buttons to nudge until the voice sounds natural.\n"
 "UPPER sideband (USB) is the habit above 10 MHz, LOWER sideband (LSB) below 10 MHz. Pick the wrong one and the voice is garbled, so if it sounds wrong, switch.\n"
 "CW is Morse code: a plain carrier switched on and off. You hear it as beeps because the receiver adds its own 700 Hz tone. Tune until the pitch of the beeps is comfortable.\n"
-"Most of these signals live on HF (below 30 MHz), which an ordinary RTL-SDR cannot tune without direct sampling or an upconverter. The Frequency Atlas shows which bands use which mode. The program only decodes the sound. It does not name or identify stations.",
+"Most of these signals live on HF (below 30 MHz). A plain RTL-SDR needs direct sampling or an upconverter to tune there; the RTL-SDR Blog V4 has an upconverter built in. The Frequency Atlas shows which bands use which mode. The program only decodes the sound. It does not name or identify stations.",
 0, 0, "" },
 
 { "12. Better antennas and comparing results",
@@ -106,6 +106,26 @@ static const Lesson kLessons[] = {
 "Keep the conditions fair: same place, same gain, same time of day if you can. Weak signals fade and drift on their own, so a difference of 1 or 2 dB means nothing. A change of 5 dB or more is real.\n"
 "Write what you did in the Experiment Journal so you can repeat it. Radio is an experimental hobby: change one thing at a time.",
 0, 0, "" },
+{ "13. Your first shortwave catch: time stations",
+"If your antenna is tiny (a paper clip, a short whip), the VHF and UHF bands will mostly show static and the computer's own interference. Lower down, on the AM broadcast band and shortwave (below 30 MHz), strong stations come through even a small antenna, because their waves are long and the signals are powerful. This needs a receiver that can tune there, such as the RTL-SDR Blog V4.\n"
+"The easiest first catch is a TIME STATION. CHU in Ottawa broadcasts on 3330, 7850 and 14670 kHz: a tick every second, and a voice announcing the time in English and French. WWV in Colorado does the same on 5000, 10000 and 15000 kHz. Tune in AM mode, and you will hear the ticks even when the voice is faint.\n"
+"Which frequency works depends on the time of day. At night the lower ones (3330, 5000) carry across the country; by day the higher ones (14670, 15000) do. Tools, then 'What can I hear right now?' ranks them for the current hour. Dusk and dawn are the in-between times when several work.\n"
+"When you hear something, open the Logbook and press 'Log what I am hearing now'. It saves the frequency, the time and the strength, and awards milestones such as your first shortwave signal. The program reports what it receives and does not identify stations for you: you confirm a time station by its tick and the announcement.",
+3330e3, 2, "Tune CHU, 3330 kHz" },
+
+{ "14. Reading a Discover scan: stations or interference?",
+"A sweep over the whole radio spectrum with a small antenna next to a computer shows hundreds of lines, and nearly all of them are not stations. Learn to tell the difference.\n"
+"Signs of a false signal: it is only one thin line (a station that carries speech or music is wider); it sits in every sweep without ever changing; the lines come in a regular row, evenly spaced; it sits on a multiple of 14.4 MHz, where the receiver's own crystal leaks harmonics; or it is weak and comes and goes.\n"
+"Signs of a real signal: it is wider (voice about 10 kHz, FM broadcast about 200 kHz); it appears and disappears like conversations; it is stronger when you move the antenna toward a window or up higher; the sound you hear when you listen is speech, music or tones, not a pure whistle.\n"
+"Discover hides the likely false lines for you. Untick the box to see them, and select one to read why it was flagged. The flags are a judgement from the shape of the signal, not a proof.",
+0, 0, "" },
+
+{ "15. Aircraft transponders (ADS-B)",
+"Airliners continually broadcast short digital messages on 1090 MHz: who they are, their height, speed and position. Tools, then Aircraft tracker, listens for these and lists the aircraft it hears.\n"
+"This needs a proper antenna. At 1090 MHz a quarter wave is only about 7 cm, so a straight 7 cm wire standing up (or a purpose-made 1090 MHz antenna) with a view of the sky works far better than a paper clip. The messages are short bursts, so the tracker uses a fixed high gain.\n"
+"Each message carries a check code. The tracker discards any message that fails it, so what you see is what the aircraft reported, never a guess. A position takes two messages, so it appears some seconds after the callsign. What you see is an observation of what each aircraft says about itself.\n"
+"If nothing shows up, check the antenna first, then try a spot with a clearer view of the sky.",
+0, 0, "" },
 };
 
 static const Term kTerms[] = {
@@ -113,6 +133,8 @@ static const Term kTerms[] = {
 { "Antenna", "A piece of metal that turns radio waves into a tiny electrical signal (or the reverse). Its size should suit the frequency." },
 { "Artefact", "Something that appears on the screen because of the receiver, not because of a real transmission (for example the centre spike)." },
 { "Bandwidth", "How much frequency space a signal or filter takes up. FM broadcast ~200 kHz, voice radio ~12 kHz." },
+{ "CHU", "The Canadian time station in Ottawa (3330, 7850 and 14670 kHz): a tick every second and a voice announcing the time in English and French." },
+{ "CW (Morse)", "Morse code sent by switching a plain carrier on and off. A receiver has to add its own pitch to turn the carrier into a beep you can hear. Here that pitch is 700 Hz." },
 { "dB (decibel)", "A way to compare strengths. +10 dB = 10 times the power, +3 dB = double." },
 { "dBFS", "Decibels relative to 'full scale': the loudest signal the receiver can represent. Always zero or negative." },
 { "Demodulation", "Turning a radio wave back into sound. The mode (AM, FM...) says how." },
@@ -123,6 +145,7 @@ static const Term kTerms[] = {
 { "Hertz (Hz)", "One wave per second. 1 MHz = one million." },
 { "I/Q", "The two numbers per sample the dongle sends. Together they describe the wave completely so software can tune anywhere in the slice." },
 { "Intermittent", "A signal that comes and goes rather than staying on." },
+{ "Logbook", "A short record of what you have heard: frequency, time and strength, plus your note. Different from the Experiment Journal, which records a whole experiment." },
 { "Marker", "The spot you clicked. The app measures the signal nearest to it." },
 { "Mode", "How sound is carried: AM, NFM, WFM, SSB (USB/LSB), CW and others." },
 { "Noise floor", "The always-present background level. Signals must rise above it to be heard." },
@@ -131,14 +154,16 @@ static const Term kTerms[] = {
 { "Sample rate", "How many measurements per second the dongle makes. 2.048 MS/s means about 2 MHz of the radio world is visible at once." },
 { "SDR", "Software Defined Radio: a receiver where software, not fixed electronics, does the tuning and decoding." },
 { "Sideband (SSB)", "A way of sending voice that uses half the space of AM by dropping the carrier and one side. Upper sideband (USB) is the convention above 10 MHz, lower (LSB) below. Tune a little off and voices sound like Donald Duck: that is normal, nudge the frequency until it sounds natural." },
-{ "CW (Morse)", "Morse code sent by switching a plain carrier on and off. A receiver has to add its own pitch to turn the carrier into a beep you can hear. Here that pitch is 700 Hz." },
-{ "Spectrum", "A graph of signal strength against frequency." },
-{ "Squelch", "A gate that silences audio when no signal is strong enough, so you do not hear hiss between transmissions." },
 { "SNR", "Signal to noise ratio: how far a signal stands above the noise, in dB. More is clearer." },
+{ "Spectrum", "A graph of signal strength against frequency." },
+{ "Spur", "A false line made by the receiver itself, not a station. Often on multiples of 14.4 MHz, the receiver crystal frequency." },
+{ "Squelch", "A gate that silences audio when no signal is strong enough, so you do not hear hiss between transmissions." },
+{ "Time station", "A broadcast that only gives the exact time (ticks and a voice). A good first shortwave catch." },
 { "Tuner", "The chip in the dongle that selects the frequency (for example R820T2). The program reports which one you have." },
 { "Waterfall", "The scrolling picture of the spectrum over time. Brighter is stronger." },
 { "Wavelength", "Distance between waves. About 300 divided by the frequency in MHz, in metres." },
 { "WinUSB", "The Windows driver that lets programs talk to the dongle. Installed with Zadig." },
+{ "WWV", "The US time station in Colorado (5000, 10000 and 15000 kHz): a tick every second and a voice announcing the time." },
 };
 
 const Lesson* lessons(size_t& count) { count = sizeof kLessons / sizeof kLessons[0]; return kLessons; }

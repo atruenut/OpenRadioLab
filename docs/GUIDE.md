@@ -299,3 +299,11 @@ With *My antenna is very small* ticked (the default) it favours what a paper cli
 Rules of thumb behind it: lower frequencies (AM, 3 to 7 MHz) travel far at night, higher ones (14 to 17 MHz) by day, and dusk and dawn are in between. It is a guide, not a live forecast; if a spot is silent, try the next one or wait for the other part of the day.
 Time stations are the easiest first catch: a tick every second and a voice reading the time. CHU is Canadian (3330, 7850, 14670 kHz); WWV is American (5, 10 and 15 MHz). Both are best heard in AM mode.
 Receivers that cannot tune below 24 MHz get only the VHF and UHF items.
+
+## Logbook and new lessons (0.20.0)
+
+**Logbook.** When you hear something worth keeping, use Tools, then *Log what I am hearing now* (or the button inside Tools, *Logbook...*). One click saves the time, frequency, mode, signal strength and the band or service; if a station sends its own name or text (RDS) that goes in the note. The Logbook window lets you sort, add a note of your own, tune back with *Listen again* (or double-click), delete an entry and *Export to CSV*. The book is saved automatically (`logbook.tsv` next to your settings).
+It is lighter than the Experiment Journal, which records a whole experiment with measurements. Use the Logbook for "what did I hear, and when".
+Entries made with the simulator are marked *(sim)* and do not count towards the **milestones**: First catch, FM listener, Medium wave, Shortwave, Time keeper (CHU or WWV), Sideband, Morse, Airband, Above the broadcast bands, Night owl, and ten and twenty-five different frequencies. They are small goals for a beginner, nothing more.
+
+**Lessons 13 to 15** cover your first shortwave catch (time stations CHU and WWV), reading a Discover scan (real stations versus interference), and aircraft transponders. Lesson 13 has a *Try it* button that tunes CHU on 3330 kHz.
