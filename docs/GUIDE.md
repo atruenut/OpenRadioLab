@@ -290,3 +290,12 @@ It needs sweeps in at least three different hours before it says anything. Run a
 This is a judgement from the shape of the signal, not a proof, so the box can be unticked. Auto-listen skips them.
 
 **Shortwave and AM sweeps.** If your receiver can tune below 30 MHz (the RTL-SDR Blog V4 can, directly), the Quick sweep now starts with the AM broadcast band, the main shortwave broadcast bands, the amateur 80, 40 and 20 m bands, CHU (the Canadian time signal at 3.33, 7.85 and 14.67 MHz) and CB. These bands are the best use of a very small antenna: strong stations at night come through with only a paper clip, whereas the VHF/UHF bands need a proper antenna of the right length.
+
+## What can I hear right now? (0.19.0)
+
+Tools, then *What can I hear right now?* gives a short list of well-known things to tune to, best bets first, chosen from three things: the time of day, what your receiver can tune, and how big your antenna is. Select a line to read why, then press *Listen* (or double-click) and the main window tunes there in the right mode.
+
+With *My antenna is very small* ticked (the default) it favours what a paper clip can actually pick up: the AM broadcast band, the CHU and WWV time stations, and the shortwave broadcast bands. Untick it to bring the VHF and UHF items (airband, 2 m amateur, aircraft tracking) back up the list.
+Rules of thumb behind it: lower frequencies (AM, 3 to 7 MHz) travel far at night, higher ones (14 to 17 MHz) by day, and dusk and dawn are in between. It is a guide, not a live forecast; if a spot is silent, try the next one or wait for the other part of the day.
+Time stations are the easiest first catch: a tick every second and a voice reading the time. CHU is Canadian (3330, 7850, 14670 kHz); WWV is American (5, 10 and 15 MHz). Both are best heard in AM mode.
+Receivers that cannot tune below 24 MHz get only the VHF and UHF items.

@@ -36,6 +36,7 @@
 #include "ui/MorseWindow.h"
 #include "ui/AdsbWindow.h"
 #include "ui/FavouritesWindow.h"
+#include "ui/ListenNowWindow.h"
 #include "dsp/AdsbDecoder.h"
 #include "ui/DiscoverWindow.h"
 #include "dsp/Survey.h"
@@ -47,7 +48,7 @@ using namespace orl;
 
 namespace {
 
-const char* kAppName = "OpenRadio Lab 0.18.0";
+const char* kAppName = "OpenRadio Lab 0.19.0";
 const char* kMainClass = "ORLMainWindow";
 const char* kReportClass = "ORLReportWindow";
 
@@ -58,7 +59,7 @@ enum {
     ID_RATE, ID_FFT, ID_WINDOW, ID_AUDIODEV,
     ID_AUTOGAIN, ID_GAIN, ID_SMOOTH, ID_RANGE,
     ID_VIEW, ID_INFO, ID_STATION, ID_STATUS,
-    ID_M_LIVE = 700, ID_M_JOURNAL, ID_M_NEWENTRY, ID_M_LAB, ID_M_EXIT, ID_M_ATLAS, ID_M_WAV, ID_M_ANTENNA, ID_M_MORSE, ID_M_FAVADD, ID_M_DISCOVER, ID_M_ADSB, ID_M_FAVLIST,
+    ID_M_LIVE = 700, ID_M_JOURNAL, ID_M_NEWENTRY, ID_M_LAB, ID_M_EXIT, ID_M_ATLAS, ID_M_WAV, ID_M_ANTENNA, ID_M_MORSE, ID_M_FAVADD, ID_M_DISCOVER, ID_M_ADSB, ID_M_FAVLIST, ID_M_LISTENNOW,
     ID_L_DEVICE = 300, ID_L_FREQ, ID_L_STEP, ID_L_LISTEN, ID_L_VOL, ID_L_BW, ID_L_BWV, ID_L_SQL, ID_L_SQLV,
     ID_L_RATE, ID_L_FFT, ID_L_WINDOW, ID_L_AUDIO, ID_L_GAIN, ID_L_GAINV, ID_L_SMOOTH, ID_L_RANGE,
 };
@@ -1165,6 +1166,24 @@ void openFavourites() {
     showFavourites(A.hwnd, A.hi, A.font, h);
 }
 
+void openListenNow() {
+    ListenNowHost h;
+    h.context = [] {
+        ListenContext c; SYSTEMTIME t; GetLocalTime(&t); c.hour = t.wHour;
+        c.minHz = A.dev ? (double)A.caps.minFreqHz : 24e6; c.maxHz = A.dev ? (double)A.caps.maxFreqHz : 1766e6;
+        return c;
+    };
+    h.listen = [](double hz, int mode) {
+        if (!A.dev) { A.notice = "Start a receiver first."; updateInfo(); return; }
+        if (A.dev->isPlayback()) { A.notice = "A recording has a fixed tuning. Choose the live receiver to tune."; updateInfo(); return; }
+        stopAdsb(true);
+        tuneTo(hz);
+        if (mode != A.cfg.mode) setModeIndex(mode, true);
+        updateInfo();
+    };
+    showListenNow(A.hwnd, A.hi, A.font, h);
+}
+
 // ------------------------------------------------------------------ Aircraft tracker (ADS-B, 1090 MHz)
 
 struct AdsbState {
@@ -1927,6 +1946,7 @@ void onCommand(int id, int code) {
         case ID_M_ATLAS: showAtlasWindow(A.hwnd, A.hi, A.font); break;
         case ID_M_DISCOVER: openDiscover(); break;
         case ID_M_ADSB: openAdsb(); break;
+        case ID_M_LISTENNOW: openListenNow(); break;
         case ID_M_FAVADD: addFavourite(); break;
         case ID_M_FAVLIST: openFavourites(); break;
         case ID_M_MORSE: showMorseWindow(A.hwnd, A.hi, A.font); break;
@@ -2112,6 +2132,7 @@ int WINAPI WinMain(HINSTANCE hi, HINSTANCE, LPSTR, int show) {
     registerDiscoverClass(hi);
     registerAdsbClass(hi);
     registerFavouritesClass(hi);
+    registerListenNowClass(hi);
     loadSettings();
 
     WNDCLASSA wc{};
@@ -2147,6 +2168,7 @@ int WINAPI WinMain(HINSTANCE hi, HINSTANCE, LPSTR, int show) {
     AppendMenuA(tools, MF_STRING, ID_M_NEWENTRY, "Add what I'm listening to into the journal");
     AppendMenuA(tools, MF_STRING, ID_M_LAB, "Signal Lab: watch a signal over time...");
     AppendMenuA(tools, MF_STRING, ID_M_ATLAS, "Frequency Atlas: what is where...");
+    AppendMenuA(tools, MF_STRING, ID_M_LISTENNOW, "What can I hear right now?...");
     AppendMenuA(tools, MF_STRING, ID_M_ADSB, "Aircraft tracker (ADS-B, 1090 MHz)...");
     AppendMenuA(tools, MF_STRING, ID_M_MORSE, "Morse Decoder (CW text)...");
     AppendMenuA(tools, MF_STRING, ID_M_ANTENNA, "Antenna Workshop: lengths and build guides...");
