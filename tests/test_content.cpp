@@ -19,7 +19,10 @@ int main() {
         CHECK(L[i].title && *L[i].title && L[i].body && std::strlen(L[i].body) > 200, "lesson %zu is empty/short", i);
         CHECK(ascii(L[i].title) && ascii(L[i].body), "lesson %zu has non-ASCII or control characters", i);
         CHECK(L[i].tryHz == 0 || (L[i].tryLabel && *L[i].tryLabel), "lesson %zu has a Try button without a label", i);
-        CHECK(L[i].tryMode >= 0 && L[i].tryMode <= 2, "lesson %zu bad mode", i);
+        CHECK(L[i].tryMode >= 0 && L[i].tryMode <= 5, "lesson %zu bad mode", i);
+        for (const auto& x : L[i].extra) {
+            CHECK(x.hz == 0 || (x.label && *x.label && ascii(x.label) && x.mode >= 0 && x.mode <= 5 && L[i].tryHz > 0), "lesson %zu bad extra Try button", i);
+        }
     }
     size_t m; const Term* T = dictionary(m);
     std::set<std::string> seen; std::string prev;

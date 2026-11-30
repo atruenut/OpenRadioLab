@@ -15,8 +15,9 @@ struct Lesson {
     const char* title;
     const char* body;       // paragraphs separated by '\n'
     double tryHz;           // 0 = no "Try it" button
-    int tryMode;            // 0 WFM, 1 NFM, 2 AM (only used with tryHz)
+    int tryMode;            // 0 WFM, 1 NFM, 2 AM, 3 USB, 4 LSB, 5 CW (only used with tryHz)
     const char* tryLabel;
+    struct Extra { double hz; int mode; const char* label; } extra[2];   // up to two more Try buttons (unused entries are zero)
 };
 
 struct Term { const char* term; const char* meaning; };

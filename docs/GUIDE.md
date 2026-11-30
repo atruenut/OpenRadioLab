@@ -307,3 +307,5 @@ It is lighter than the Experiment Journal, which records a whole experiment with
 Entries made with the simulator are marked *(sim)* and do not count towards the **milestones**: First catch, FM listener, Medium wave, Shortwave, Time keeper (CHU or WWV), Sideband, Morse, Airband, Above the broadcast bands, Night owl, and ten and twenty-five different frequencies. They are small goals for a beginner, nothing more.
 
 **Lessons 13 to 15** cover your first shortwave catch (time stations CHU and WWV), reading a Discover scan (real stations versus interference), and aircraft transponders. Lesson 13 has a *Try it* button that tunes CHU on 3330 kHz.
+
+**More Try-it buttons (0.20.1).** Some lessons now have up to three Try buttons: the AM/FM lesson jumps to the AM broadcast band, FM and the airband; the sideband lesson to 40 m LSB, 20 m USB and 40 m Morse; and the shortwave lesson to CHU on 3330 and 7850 kHz and WWV on 5000 kHz. They tune the radio and set the mode for you.

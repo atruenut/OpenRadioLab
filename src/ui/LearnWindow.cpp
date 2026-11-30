@@ -3,6 +3,7 @@
 // This program is free software; you can redistribute it and/or modify it under the terms of the
 // GNU General Public License version 2 as published by the Free Software Foundation. See LICENSE.
 
+#include <algorithm>
 #include "LearnWindow.h"
 
 #include "../learn/Content.h"
@@ -14,7 +15,7 @@ namespace orl {
 namespace {
 
 const char* kLearnClass = "ORLLearnWindow";
-enum { ID_LIST = 1, ID_TEXT, ID_TRY, ID_TITLE };
+enum { ID_LIST = 1, ID_TEXT, ID_TRY, ID_TITLE, ID_TRY2, ID_TRY3 };
 
 struct State {
     HWND self = nullptr, owner = nullptr;
@@ -35,12 +36,13 @@ void showItem(int i) {
     const Lesson* L = lessons(nl);
     const Term* T = dictionary(nt);
     std::string title, text;
-    bool tryBtn = false;
+    bool tryBtn = false, extra[2] = {false, false};
     if (i >= 0 && i < (int)nl) {
         title = L[i].title;
         text = crlf(L[i].body);
         tryBtn = L[i].tryHz > 0;
         if (tryBtn) SetWindowTextA(GetDlgItem(G.self, ID_TRY), L[i].tryLabel);
+        for (int k = 0; k < 2; ++k) { const auto& x = L[i].extra[k]; extra[k] = tryBtn && x.hz > 0; if (extra[k]) SetWindowTextA(GetDlgItem(G.self, ID_TRY2 + k), x.label); }
     } else {
         title = "Radio dictionary";
         for (size_t k = 0; k < nt; ++k) text += std::string(T[k].term) + "\r\n    " + T[k].meaning + "\r\n\r\n";
@@ -48,6 +50,7 @@ void showItem(int i) {
     SetWindowTextA(GetDlgItem(G.self, ID_TITLE), title.c_str());
     SetWindowTextA(GetDlgItem(G.self, ID_TEXT), text.c_str());
     ShowWindow(GetDlgItem(G.self, ID_TRY), tryBtn ? SW_SHOW : SW_HIDE);
+    for (int k = 0; k < 2; ++k) ShowWindow(GetDlgItem(G.self, ID_TRY2 + k), extra[k] ? SW_SHOW : SW_HIDE);
 }
 
 void layout() {
@@ -57,7 +60,12 @@ void layout() {
     const int x = m * 2 + lw, w = rc.right - x - m;
     SetWindowPos(GetDlgItem(G.self, ID_TITLE), nullptr, x, m, w, S(30), SWP_NOZORDER);
     SetWindowPos(GetDlgItem(G.self, ID_TEXT), nullptr, x, m + S(34), w, rc.bottom - S(34) - S(40) - 2 * m, SWP_NOZORDER);
-    SetWindowPos(GetDlgItem(G.self, ID_TRY), nullptr, x, rc.bottom - S(32) - m + S(4), S(320), S(28), SWP_NOZORDER);
+    {
+        const int bw = std::max(S(150), (int)(rc.right - x - m - 2 * S(6)) / 3), by = rc.bottom - S(32) - m + S(4);
+        SetWindowPos(GetDlgItem(G.self, ID_TRY), nullptr, x, by, bw, S(28), SWP_NOZORDER);
+        SetWindowPos(GetDlgItem(G.self, ID_TRY2), nullptr, x + bw + S(6), by, bw, S(28), SWP_NOZORDER);
+        SetWindowPos(GetDlgItem(G.self, ID_TRY3), nullptr, x + 2 * (bw + S(6)), by, bw, S(28), SWP_NOZORDER);
+    }
 }
 
 LRESULT CALLBACK proc(HWND h, UINT m, WPARAM w, LPARAM l) {
@@ -75,6 +83,7 @@ LRESULT CALLBACK proc(HWND h, UINT m, WPARAM w, LPARAM l) {
             HWND text = CreateWindowExA(WS_EX_CLIENTEDGE, "EDIT", "", WS_CHILD | WS_VISIBLE | WS_VSCROLL | ES_MULTILINE | ES_READONLY | ES_AUTOVSCROLL,
                                         0, 0, 10, 10, h, (HMENU)(INT_PTR)ID_TEXT, nullptr, nullptr);
             HWND tryb = CreateWindowExA(0, "BUTTON", "Try it", WS_CHILD | BS_PUSHBUTTON | WS_TABSTOP, 0, 0, 10, 10, h, (HMENU)(INT_PTR)ID_TRY, nullptr, nullptr);
+            for (int k = 0; k < 2; ++k) { HWND b2 = CreateWindowExA(0, "BUTTON", "Try it", WS_CHILD | BS_PUSHBUTTON | WS_TABSTOP, 0, 0, 10, 10, h, (HMENU)(INT_PTR)(ID_TRY2 + k), nullptr, nullptr); SendMessageA(b2, WM_SETFONT, (WPARAM)G.font, TRUE); }
             SendMessageA(list, WM_SETFONT, (WPARAM)G.font, TRUE);
             SendMessageA(title, WM_SETFONT, (WPARAM)G.big, TRUE);
             SendMessageA(text, WM_SETFONT, (WPARAM)G.font, TRUE);
@@ -102,6 +111,12 @@ LRESULT CALLBACK proc(HWND h, UINT m, WPARAM w, LPARAM l) {
                 const int i = (int)SendMessageA(GetDlgItem(h, ID_LIST), LB_GETCURSEL, 0, 0);
                 if (i >= 0 && i < (int)nl && L[i].tryHz > 0)
                     PostMessageA(G.owner, WM_ORL_TRYIT, (WPARAM)L[i].tryMode, (LPARAM)(unsigned long)L[i].tryHz);
+            } else if (LOWORD(w) == ID_TRY2 || LOWORD(w) == ID_TRY3) {
+                size_t nl; const Lesson* L = lessons(nl);
+                const int i = (int)SendMessageA(GetDlgItem(h, ID_LIST), LB_GETCURSEL, 0, 0);
+                const int k = LOWORD(w) - ID_TRY2;
+                if (i >= 0 && i < (int)nl && L[i].extra[k].hz > 0)
+                    PostMessageA(G.owner, WM_ORL_TRYIT, (WPARAM)L[i].extra[k].mode, (LPARAM)(unsigned long)L[i].extra[k].hz);
             }
             return 0;
         case WM_CLOSE: DestroyWindow(h); return 0;

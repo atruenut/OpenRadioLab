@@ -51,7 +51,7 @@ using namespace orl;
 
 namespace {
 
-const char* kAppName = "OpenRadio Lab 0.20.0";
+const char* kAppName = "OpenRadio Lab 0.20.1";
 const char* kMainClass = "ORLMainWindow";
 const char* kReportClass = "ORLReportWindow";
 

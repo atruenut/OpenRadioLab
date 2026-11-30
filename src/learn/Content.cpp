@@ -5,6 +5,8 @@
 
 #include "Content.h"
 
+#pragma GCC diagnostic ignored "-Wmissing-field-initializers"   // most lessons have no extra Try buttons
+
 namespace orl {
 
 static const Lesson kLessons[] = {
@@ -61,7 +63,8 @@ static const Lesson kLessons[] = {
 "FM (frequency modulation) puts sound in tiny changes of the wave's frequency. WFM (wide FM) is broadcast music. NFM (narrow FM) is the same idea but skinnier, used for two-way voice, boats and amateur radio.\n"
 "Try it: go to a station and change 'Listen as' to the wrong mode. Wide FM played as AM is faint and buzzy. Voice played as the wrong width sounds thin or distorted. Beginner mode picks the usual mode for each band; Advanced mode leaves it to you.\n"
 "Also try the Bandwidth slider in Advanced mode on NFM. Too narrow muffles the voice, too wide lets in hiss and neighbours.",
-123.0e6, 2, "Go to the airband (123.0 MHz, AM)" },
+123.0e6, 2, "Go to the airband (123.0 MHz, AM)",
+{ {1000e3, 2, "AM broadcast band (1000 kHz)"}, {98.1e6, 0, "FM broadcast (98.1 MHz)"} } },
 
 { "7. Strange things on the screen",
 "A NARROW SPIKE IN THE CENTRE of the screen that never moves is not a station. It is a harmless artefact of how these receivers work (DC offset). The app marks it and ignores it when measuring.\n"
@@ -98,7 +101,8 @@ static const Lesson kLessons[] = {
 "UPPER sideband (USB) is the habit above 10 MHz, LOWER sideband (LSB) below 10 MHz. Pick the wrong one and the voice is garbled, so if it sounds wrong, switch.\n"
 "CW is Morse code: a plain carrier switched on and off. You hear it as beeps because the receiver adds its own 700 Hz tone. Tune until the pitch of the beeps is comfortable.\n"
 "Most of these signals live on HF (below 30 MHz). A plain RTL-SDR needs direct sampling or an upconverter to tune there; the RTL-SDR Blog V4 has an upconverter built in. The Frequency Atlas shows which bands use which mode. The program only decodes the sound. It does not name or identify stations.",
-0, 0, "" },
+7150e3, 4, "40 m amateur voice (7.15 MHz, LSB)",
+{ {14200e3, 3, "20 m amateur voice (14.2 MHz, USB)"}, {7030e3, 5, "40 m Morse (7.03 MHz, CW)"} } },
 
 { "12. Better antennas and comparing results",
 "Open Tools, then Antenna Workshop. Type the frequency you care about and it gives the lengths to cut for a whip or a dipole, with step-by-step guides. This is the cheapest way to improve reception.\n"
@@ -111,7 +115,8 @@ static const Lesson kLessons[] = {
 "The easiest first catch is a TIME STATION. CHU in Ottawa broadcasts on 3330, 7850 and 14670 kHz: a tick every second, and a voice announcing the time in English and French. WWV in Colorado does the same on 5000, 10000 and 15000 kHz. Tune in AM mode, and you will hear the ticks even when the voice is faint.\n"
 "Which frequency works depends on the time of day. At night the lower ones (3330, 5000) carry across the country; by day the higher ones (14670, 15000) do. Tools, then 'What can I hear right now?' ranks them for the current hour. Dusk and dawn are the in-between times when several work.\n"
 "When you hear something, open the Logbook and press 'Log what I am hearing now'. It saves the frequency, the time and the strength, and awards milestones such as your first shortwave signal. The program reports what it receives and does not identify stations for you: you confirm a time station by its tick and the announcement.",
-3330e3, 2, "Tune CHU, 3330 kHz" },
+3330e3, 2, "CHU time signal, 3330 kHz",
+{ {7850e3, 2, "CHU time signal, 7850 kHz"}, {5000e3, 2, "WWV time signal, 5000 kHz"} } },
 
 { "14. Reading a Discover scan: stations or interference?",
 "A sweep over the whole radio spectrum with a small antenna next to a computer shows hundreds of lines, and nearly all of them are not stations. Learn to tell the difference.\n"
